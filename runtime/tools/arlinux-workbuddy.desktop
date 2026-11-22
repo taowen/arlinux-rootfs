@@ -10,3 +10,4 @@ Terminal=true
 Categories=Development;Office;
 StartupWMClass=workbuddy
 StartupNotify=false
+MimeType=x-scheme-handler/workbuddy;

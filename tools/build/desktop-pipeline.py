@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pipeline_cache import Cache, digest, inventory, run, source_state
@@ -49,7 +50,8 @@ def main():
         'http_proxy', 'https_proxy', 'no_proxy', 'ARLINUX_CACHE_DIR')}
     cache_root = framework / 'build/pipeline'
     cache_root.mkdir(parents=True, exist_ok=True)
-    with (cache_root / '.rootfs.lock').open('w') as lock:
+    with ((cache_root / '.rootfs.lock').open('w') as lock,
+          TemporaryDirectory(prefix='desktop-seed-', dir=framework / 'build') as scratch):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         cache = Cache(cache_root, args.rebuild)
         invoke = lambda *command: run(*command, cwd=framework, env=env)
@@ -74,11 +76,16 @@ def main():
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(assets, target, symlinks=True)
+        seed = Path(scratch) / 'seed.zip'
+
+        def packed_seed():
+            if not seed.is_file():
+                invoke('python3', 'tools/bundle.py', 'pack', 'distributions/' + product, seed)
+            return seed
+
         def packages(out):
             out.mkdir()
-            invoke('python3', 'tools/bundle.py', 'pack', 'distributions/' + product, out / 'seed.zip')
-            invoke('python3', 'tools/build/package-rootfs.py', out / 'seed.zip', out / 'packages')
-            (out / 'seed.zip').unlink()
+            invoke('python3', 'tools/build/package-rootfs.py', packed_seed(), out / 'packages')
         package_engine = hashlib.sha256(inspect.getsource(packages).encode()).hexdigest()
         packages = cache.stage('rootfs-packages', dict(source=package_inputs(dict(common, engine=package_engine)),
             recipe={name: inventory(framework / name) for name in ('tools/bundle.py', 'tools/build/package-rootfs.py', 'tools/build/package-rootfs.sh')},
@@ -91,11 +98,7 @@ def main():
                       recipe={name: inventory(framework / name) for name in ('tools/seal-rootfs.py', 'tools/bundle.py')})
         def desktop(out):
             out.mkdir()
-            invoke('python3', 'tools/bundle.py', 'pack', 'distributions/' + product, out / 'seed.zip')
-            invoke('python3', 'tools/seal-rootfs.py', 'seal', out / 'seed.zip', snapshot, out / 'offline.zip')
-            shutil.copyfile(out / 'offline.zip', out / 'default.zip')
-            (out / 'seed.zip').unlink()
-            (out / 'offline.zip').unlink()
+            invoke('python3', 'tools/seal-rootfs.py', 'seal', packed_seed(), snapshot, out / 'default.zip')
         result = cache.stage('desktop', inputs, desktop)
         publish_result(args, config, cache, result)
 

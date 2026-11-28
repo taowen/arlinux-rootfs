@@ -239,9 +239,10 @@ profile = json.loads(profile_file.read_text()); profile['launch']['environment']
 (assets/'profile.json').write_text(json.dumps(profile,indent=2)+'\n')
 (assets/'guest.properties').write_text('distributionId='+product.name+'\nrequiredFiles='+','.join(config['requiredFiles'])+'\nlibraryDirectories='+','.join(config['libraryDirectories'])+'\ngpuCapabilityProbe=1\n')
 PY
+    # This seed is unpacked on the runner and compressed again by the final seal.
     tar -C "$rootfs" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
       --exclude=./proc --exclude=./sys --exclude=./dev --exclude=./run --exclude=./tmp \
-      --exclude=./var/run --exclude=./var/lock -cf - . | zstd -T4 -19 -f -o "$assets/rootfs.tar.zst"
+      --exclude=./var/run --exclude=./var/lock -cf - . | zstd -T4 -3 -f -o "$assets/rootfs.tar.zst"
     sha256sum "$assets/rootfs.tar.zst" | cut -d' ' -f1 > "$assets/rootfs-seed-id"
 
     overlay="$stage/$product/gpu"

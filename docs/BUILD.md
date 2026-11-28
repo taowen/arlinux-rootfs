@@ -314,6 +314,8 @@ are never uploaded automatically. Conversion is explicit (`--convert`), or use
 `--lifetimes` for API resource counts. JSON output may be much larger than the
 capture. These diagnostics are not performance/compatibility acceptance.
 
+## Publishing distributions
+
 ```sh
 python tools/build/install-github-workflows.py
 ./build.sh github --framework-ref COMMIT --product rootfs --output build/products
@@ -326,6 +328,10 @@ The publisher supports the other distributions only.
 
 Windows calls this same Python publisher through Android's `build.ps1
 publish-rootfs -Distribution ID -FrameworkRef COMMIT -Tag VERSION -Archive ZIP`.
+Use `-Tag omarchy-latest` for the Omarchy channel consumed by LargeDroid.
+That release uses one tag for successive updates. Each verified ZIP has a
+SHA-256-based asset name so accelerated downloads can reuse immutable files.
+Publication retains the current and previous assets for active downloads.
 It consumes the exact tested producer ZIP and adjacent `.json` receipt, verifies
 its hash and normal bundle validation, and uploads without rebuilding. Split
 Guest Tools remain APK-owned; these downloads require ARLinux 0.6.4 or newer.

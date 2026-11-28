@@ -354,6 +354,9 @@ the base seed even when the assembled Linux-assets stage changes.
 The runner uses fast compression for the intermediate Linux-assets seed and
 packs it once per invocation when a downstream stage needs it. The final
 offline archive is compressed and verified during sealing.
+Omarchy caches its pinned Arch Linux ARM download separately from prepared
+stages. Its `tools/seed-inputs.txt` lists the guest files read during seeding;
+package preparation and other guest runtime edits can reuse the verified seed.
 
 Hosted verification used [run 39196689519](https://github.com/taowen/arlinux-yibu/actions/runs/39196689519)
 to populate the seed archive, then [run 39197632409](https://github.com/taowen/arlinux-yibu/actions/runs/39197632409)

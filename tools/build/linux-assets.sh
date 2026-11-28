@@ -27,8 +27,14 @@ seed_rootfs() (
     product_dir="$repo/distributions/$product"
     seed_id="$(cd "$product_dir" && {
         sha256sum product.json rootfs.lock.json
-        find tools guest -type f -not -path '*/__pycache__/*' -print0 |
-            sort -z | xargs -0 -r sha256sum
+        if [[ -f tools/seed-inputs.txt ]]; then
+            find tools -type f -not -path '*/__pycache__/*' -print0 |
+                sort -z | xargs -0 -r sha256sum
+            xargs -r sha256sum < tools/seed-inputs.txt
+        else
+            find tools guest -type f -not -path '*/__pycache__/*' -print0 |
+                sort -z | xargs -0 -r sha256sum
+        fi
         case "$product" in
             arch|omarchy) sha256sum "$repo/tools/build/seed-pacman-keyring.sh" | cut -d' ' -f1 ;;
         esac

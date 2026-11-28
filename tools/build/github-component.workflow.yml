@@ -31,11 +31,18 @@ jobs:
         id: prepare
         shell: bash
         run: python framework/tools/build/github-component.py prepare
+      - name: Identify the pinned Omarchy base archive
+        if: fromJSON(inputs.request).stage == 'omarchy'
+        id: omarchy-base
+        shell: bash
+        run: |
+          digest=$(jq -er '.sha256 | select(test("^[0-9a-f]{64}$"))' "$ARLINUX_FRAMEWORK/distributions/omarchy/rootfs.lock.json")
+          printf 'sha256=%s\n' "$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        if: runner.os == 'Linux' && steps.prepare.outputs.vendor-key != ''
+        if: steps.omarchy-base.outputs.sha256 != ''
         with:
-          path: /opt/arlinux/cache/downloads
-          key: arlinux-vendor-${{ runner.arch }}-${{ steps.prepare.outputs.vendor-key }}
+          path: /opt/arlinux/cache/rootfs/downloads/rootfs-${{ steps.omarchy-base.outputs.sha256 }}.tar.gz
+          key: arlinux-omarchy-base-${{ runner.arch }}-${{ steps.omarchy-base.outputs.sha256 }}
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         if: runner.os == 'Linux'
         with:

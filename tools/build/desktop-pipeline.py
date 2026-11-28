@@ -87,7 +87,11 @@ def main():
             out.mkdir()
             invoke('python3', 'tools/build/package-rootfs.py', packed_seed(), out / 'packages')
         package_engine = hashlib.sha256(inspect.getsource(packages).encode()).hexdigest()
-        packages = cache.stage('rootfs-packages', dict(source=package_inputs(dict(common, engine=package_engine)),
+        # Sealing restores this session wrapper from the current seed.
+        package_sources = dict(common['sources'])
+        package_sources['tools/arlinux-app-data'] = dict(package_sources['tools/arlinux-app-data'])
+        package_sources['tools/arlinux-app-data'].pop('accessibility-session.sh')
+        packages = cache.stage('rootfs-packages', dict(source=package_inputs(dict(common, engine=package_engine, sources=package_sources)),
             recipe={name: inventory(framework / name) for name in ('tools/bundle.py', 'tools/build/package-rootfs.py', 'tools/build/package-rootfs.sh')},
             executor='native-aarch64'), packages)
         if args.target == 'rootfs-packages':

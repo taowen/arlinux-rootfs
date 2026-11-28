@@ -43,9 +43,13 @@ if command -v dbus-send >/dev/null 2>&1; then
     dbus-send --session --print-reply --dest=org.a11y.Bus /org/a11y/bus \
         org.freedesktop.DBus.Properties.Set string:org.a11y.Status \
         string:IsEnabled variant:boolean:true >/dev/null
-    dbus-send --session --print-reply --dest=org.a11y.Bus /org/a11y/bus \
-        org.freedesktop.DBus.Properties.Set string:org.a11y.Status \
-        string:ScreenReaderEnabled variant:boolean:true >/dev/null
+    status=$(dbus-send --session --print-reply --dest=org.a11y.Bus /org/a11y/bus \
+        org.freedesktop.DBus.Properties.GetAll string:org.a11y.Status)
+    if printf '%s\n' "$status" | grep -q 'string "ScreenReaderEnabled"'; then
+        dbus-send --session --print-reply --dest=org.a11y.Bus /org/a11y/bus \
+            org.freedesktop.DBus.Properties.Set string:org.a11y.Status \
+            string:ScreenReaderEnabled variant:boolean:true >/dev/null
+    fi
 fi
 
 # Publish only a fully initialized session to out-of-process launchers. Atomic

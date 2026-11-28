@@ -91,6 +91,11 @@ def main():
         package_sources = dict(common['sources'])
         package_sources['tools/arlinux-app-data'] = dict(package_sources['tools/arlinux-app-data'])
         package_sources['tools/arlinux-app-data'].pop('accessibility-session.sh')
+        if product == 'omarchy':
+            distribution = 'distributions/' + product
+            package_sources[distribution] = dict(package_sources[distribution])
+            for name in ('guest/session.sh', 'guest/hyprland.lua', 'guest/shell.json'):
+                package_sources[distribution].pop(name)
         packages = cache.stage('rootfs-packages', dict(source=package_inputs(dict(common, engine=package_engine, sources=package_sources)),
             recipe={name: inventory(framework / name) for name in ('tools/bundle.py', 'tools/build/package-rootfs.py', 'tools/build/package-rootfs.sh')},
             executor='native-aarch64'), packages)

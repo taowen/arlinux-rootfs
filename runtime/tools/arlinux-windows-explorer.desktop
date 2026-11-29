@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Windows File Manager
-Name[zh_CN]=Windows 文件管理器
+Name=File Explorer
+Name[zh]=文件管理器
+Name[zh_CN]=文件管理器
 Exec=arlinux-windows --explorer
-Icon=system-file-manager
+Icon=/usr/share/pixmaps/arlinux-windows-explorer.svg
 Terminal=true
 Categories=Windows;System;FileManager;
 StartupNotify=false

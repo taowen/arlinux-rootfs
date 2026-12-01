@@ -178,10 +178,18 @@ def install():
                         str(package), 'adb'], env=env, check=True)
     else:
         # Arch consumes the official RPM payload; RPM self-update is unavailable.
-        subprocess.run(['sudo', 'pacman', '-S', '--needed', '--noconfirm',
-                        'libarchive', 'gtk3', 'nss', 'libxss', 'libxtst', 'libsecret',
-                        'alsa-plugins', 'libpulse', 'cups', 'libdrm', 'mesa',
-                        'android-tools'], check=True)
+        dependencies = ('libarchive', 'gtk3', 'nss', 'libxss', 'libxtst', 'libsecret',
+                        'alsa-plugins', 'libpulse', 'cups', 'libdrm', 'mesa', 'android-tools')
+        # Explicit sync targets override IgnorePkg and --needed still replaces
+        # a different installed version, including the distro's Mesa build.
+        dependency_check = subprocess.run(['pacman', '-T', *dependencies],
+                                          stdout=subprocess.PIPE, text=True)
+        if dependency_check.returncode:
+            # pacman -T lists unsatisfied dependencies on stdout and returns 127.
+            missing = dependency_check.stdout.splitlines()
+            if dependency_check.returncode != 127 or not missing or not set(missing).issubset(dependencies):
+                dependency_check.check_returncode()
+            subprocess.run(['sudo', 'pacman', '-S', '--needed', '--noconfirm', *missing], check=True)
         # Share only the vendor's self-contained application, not distro libraries.
         payloads = shared.directory('opencode')
         destination = payloads / expected

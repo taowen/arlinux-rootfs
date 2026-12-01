@@ -81,6 +81,8 @@ def prepare(data, framework):
         'libxcb-xfixes0-dev', 'libxcb-randr0-dev', 'libxdamage-dev', 'libxext-dev',
         'libelf-dev', 'libudev-dev', 'libgbm-dev', 'gperf', 'libglib2.0-dev', 'libglib2.0-dev-bin',
         'ccache', 'gettext', 'libgettextpo-dev', 'libssl-dev', 'unzip', 'autopoint', 'intltool', 'python-is-python3']
+    if data['stage'] in ROOTFS:
+        packages.append('locales')
     if data['stage'] == 'linux-waybar':
         packages = ['build-essential', 'git', 'ninja-build', 'ccache', 'pkg-config', 'cmake',
                     'python3', 'python3-venv', 'zstd', 'libgtkmm-3.0-dev',

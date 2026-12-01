@@ -53,6 +53,12 @@ input. The pipeline seals its own verified package cache and keeps legal notices
 English/Chinese translations, Noto Sans CJK and DejaVu while trimming optional
 Serif CJK fonts, man pages and non-legal package documentation.
 
+The shared package stage compiles English and Chinese UTF-8 locales with the
+guest's glibc. LargeDroid passes the Android language list to the Linux session
+as `LANGUAGE` and selects a matching installed `LANG` for profiles with the
+default `C.UTF-8` locale. Older bundles can still inherit the UI language while
+using their existing UTF-8 locale for formatting.
+
 An offline desktop declares `usr/share/arlinux/offline-desktop` containing `1`
 and a checksummed bundle marker. This is a format property; acceptance still
 requires a freshly installed instance tested offline. The marker must never be

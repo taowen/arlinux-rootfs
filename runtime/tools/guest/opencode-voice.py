@@ -86,17 +86,43 @@ def raise_opencode() -> bool:
     return True
 
 
-def find_named(root, role: str, name: str):
+def find_named(root, role: str, *names: str):
     import pyatspi
 
-    for node in descendants(root, reverse=role == "entry" and name == "Prompt"):
+    for node in descendants(root):
         try:
-            if (node.getRoleName() == role and node.name == name
+            if (node.getRoleName() == role and node.name in names
                     and node.getState().contains(pyatspi.STATE_SHOWING)):
                 return node
         except Exception:
             pass
-    raise AccessibleNotReady(f"OpenCode {name!r} {role} not found")
+    raise AccessibleNotReady(f"OpenCode {names!r} {role} not found")
+
+
+def find_prompt(app):
+    import pyatspi
+
+    for node in descendants(app, reverse=True):
+        try:
+            if node.getRoleName() != "entry":
+                continue
+            state = node.getState()
+            if not state.contains(pyatspi.STATE_SHOWING):
+                continue
+            if node.name == "Prompt":
+                return node
+            if not state.contains(pyatspi.STATE_MULTI_LINE):
+                continue
+            attributes = node.getAttributes()
+            # The translated accessible label changes with the UI language.
+            # Chromium exposes the composer's stylesheet marker via AT-SPI.
+            if ("xml-roles:textbox" in attributes and
+                    any(value.startswith("class:") and "--composer-scroll-end" in value
+                        for value in attributes)):
+                return node
+        except Exception:
+            continue
+    raise AccessibleNotReady("OpenCode composer not found")
 
 
 def visible_dialog(root):
@@ -122,14 +148,14 @@ def open_prompt(*, allow_navigation=True):
     dialog = visible_dialog(app)
     if dialog is not None:
         try:
-            find_named(dialog, "page tab", "General")
+            find_named(dialog, "page tab", "General", "常规", "一般")
         except RuntimeError:
             raise RuntimeError("close the OpenCode dialog before voice input")
         subprocess.run(["xdotool", "key", "--clearmodifiers", "Escape"], check=True)
         time.sleep(0.2)
         app = find_opencode()
     try:
-        return find_named(app, "entry", "Prompt")
+        return find_prompt(app)
     except AccessibleNotReady:
         pass
     if not allow_navigation:
@@ -137,9 +163,9 @@ def open_prompt(*, allow_navigation=True):
     # Home and Settings have no composer. Reuse an open new-session tab when
     # possible, preserving its draft instead of making a duplicate session.
     try:
-        target = find_named(app, "link", "New session")
+        target = find_named(app, "link", "New session", "新建会话", "新增工作階段")
     except RuntimeError:
-        target = find_named(app, "button", "New session")
+        target = find_named(app, "button", "New session", "新建会话", "新增工作階段")
     if not any(activate(target, name) for name in ("jump", "press", "click", "open")):
         raise RuntimeError("could not open OpenCode session")
     return None
@@ -220,7 +246,7 @@ def send_prompt() -> None:
         # Electron replaces its accessible entry as the prompt changes. Never
         # hold an AT-SPI object across recognition updates.
         try:
-            prompt = find_named(find_opencode(), "entry", "Prompt")
+            prompt = find_prompt(find_opencode())
             current = text_of(prompt)
         except Exception:
             time.sleep(0.15)
@@ -236,7 +262,7 @@ def send_prompt() -> None:
                 app = find_opencode()
                 if visible_dialog(app) is not None:
                     raise RuntimeError("OpenCode opened a dialog during voice input")
-                prompt = find_named(app, "entry", "Prompt")
+                prompt = find_prompt(app)
                 if not prompt.queryComponent().grabFocus():
                     raise RuntimeError("could not refocus OpenCode prompt")
                 subprocess.run(
@@ -246,7 +272,7 @@ def send_prompt() -> None:
                 submitted = time.monotonic() + 3
                 while time.monotonic() < submitted:
                     try:
-                        prompt = find_named(find_opencode(), "entry", "Prompt")
+                        prompt = find_prompt(find_opencode())
                         if not prompt_content(text_of(prompt)):
                             break
                     except Exception:

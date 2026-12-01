@@ -55,7 +55,7 @@ def publish_omarchy_latest(repository, tag, source, archive, checksum, notes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('distribution', choices=('lxqt', 'plasma', 'arch', 'omarchy'))
+    parser.add_argument('distribution', choices=('debian', 'lxqt', 'plasma', 'arch', 'omarchy'))
     parser.add_argument('tag')
     parser.add_argument('archive', type=Path)
     args = parser.parse_args()

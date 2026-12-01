@@ -136,7 +136,7 @@ class Coordinator:
             # Capsules contain verified build receipts, including references.
             # They can seed a new run after an unrelated framework commit; the
             # producer's input hashes, not this coordinator, decide cache hits.
-            if stage not in ('yibu','debian','arch','omarchy','plasma','lxqt','windows-fonts','wine-product'):
+            if stage not in ('yibu','arch','omarchy','plasma','lxqt','windows-fonts','wine-product'):
                 candidate=api(f"repos/{repository}/releases/tags/{self.plan['stages'][stage]['release']}", optional=True)
                 if candidate:
                     asset=next((a for a in candidate['assets'] if a['name']=='component.json'), None)
@@ -270,7 +270,7 @@ def fetch_product(reference, output):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--framework-ref',default='main')
-    parser.add_argument('--distribution', choices=('yibu','debian','arch','omarchy','plasma','lxqt'), default='yibu')
+    parser.add_argument('--distribution', choices=('yibu','arch','omarchy','plasma','lxqt'), default='yibu')
     parser.add_argument('--product',choices=('rootfs','guest-tools','capture','all'),default='all')
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--parallel',type=int,default=8)

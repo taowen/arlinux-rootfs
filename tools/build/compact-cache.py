@@ -45,7 +45,7 @@ def compact(root, records):
 def main():
     framework = Path(os.environ['ARLINUX_FRAMEWORK'])
     stage = json.loads(os.environ['ARLINUX_COMPONENT_REQUEST'])['stage']
-    if stage in ('yibu', 'debian', 'arch', 'omarchy', 'plasma', 'lxqt'):
+    if stage in ('yibu', 'arch', 'omarchy', 'plasma', 'lxqt'):
         receipt = framework/'build/artifacts/rootfs'/stage/'default.json'
         records = json.loads(receipt.read_text())['stages']
     elif stage == 'guest-tools':

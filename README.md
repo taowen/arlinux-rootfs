@@ -23,7 +23,7 @@ ARM64 runners for distribution and Linux GPU components. Wine has its own
 integration and release pipeline in its source fork.
 
 Prebuilt ZIP bundles are published as release assets in each distribution's
-own GitHub repository: [Debian](https://github.com/taowen/arlinux-debian/releases),
+own GitHub repository:
 [Arch](https://github.com/taowen/arlinux-arch/releases),
 [Omarchy](https://github.com/taowen/arlinux-omarchy/releases),
 [KDE Plasma](https://github.com/taowen/arlinux-plasma/releases), and
@@ -64,7 +64,7 @@ DXVK is installed into each private prefix; app-specific DLL overrides remain
 under the application's control. For example, use the official Paint.NET Wine
 launcher settings for its bundled Microsoft shader compiler.
 
-To develop an Android app **inside** a running Debian/Yibu instance, start with
+To develop an Android app **inside** a running Yibu instance, start with
 the [Geany + Kotlin/Gradle project](examples/android-gradle/README.md), or the
 smaller [Java example](examples/android-dev/README.md). Both build natively on
 the ARM64 phone and run APKs through the host without system installation.
@@ -79,7 +79,6 @@ See [the canonical build guide](docs/BUILD.md) for validation and building.
 
 Public reference implementations are:
 
-- [arlinux-debian](https://github.com/taowen/arlinux-debian)
 - [arlinux-arch](https://github.com/taowen/arlinux-arch)
 - [arlinux-omarchy](https://github.com/taowen/arlinux-omarchy)
 - [arlinux-lxqt](https://github.com/taowen/arlinux-lxqt)

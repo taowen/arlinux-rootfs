@@ -49,7 +49,7 @@ def rewrite(seed: Path, output: Path, replacements: dict[str, bytes | Path]) -> 
     pending = output.with_suffix('.zip.part')
     with zipfile.ZipFile(seed) as source, zipfile.ZipFile(pending, 'w') as target:
         manifest = json.loads(source.read('manifest.json'))
-        if manifest['distributionId'] not in ('debian', 'yibu', 'arch', 'omarchy', 'plasma', 'lxqt'):
+        if manifest['distributionId'] not in ('yibu', 'arch', 'omarchy', 'plasma', 'lxqt'):
             raise ValueError('Unsupported offline desktop distribution')
         for name in sorted(set(manifest['files']) | set(replacements)):
             value = replacements.get(name)
@@ -72,7 +72,7 @@ def required_snapshot_files(distribution: str) -> set[str]:
     return {'usr/share/arlinux/offline-desktop', 'usr/share/arlinux/packages.tsv'}
 
 
-def validate_snapshot(snapshot: Path, distribution: str = "debian") -> None:
+def validate_snapshot(snapshot: Path, distribution: str) -> None:
     """Reject incomplete or outdated package snapshots before compression."""
     required = required_snapshot_files(distribution)
     providers = {'mesa-libgallium', 'libgbm1', 'libgl1-mesa-dri', 'libglx-mesa0', 'libegl-mesa0'}
@@ -102,7 +102,7 @@ def validate_snapshot(snapshot: Path, distribution: str = "debian") -> None:
                         installed.add(fields.get('Package'))
     if not required <= seen:
         raise ValueError('Incomplete build snapshot: ' + ', '.join(sorted(required - seen)))
-    if distribution in ('debian', 'yibu', 'plasma') and not providers <= installed:
+    if distribution in ('yibu', 'plasma') and not providers <= installed:
         raise ValueError('Build snapshot is missing ARLinux Mesa packages: ' +
                          ', '.join(sorted(providers - installed)))
 

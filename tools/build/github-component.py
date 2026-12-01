@@ -18,7 +18,7 @@ from artifact_download import download
 from component_inputs import request_identity, source_inputs
 
 
-ROOTFS = {'yibu', 'debian', 'arch', 'omarchy', 'plasma', 'lxqt'}
+ROOTFS = {'yibu', 'arch', 'omarchy', 'plasma', 'lxqt'}
 STANDALONE = ROOTFS | {'vulkan-capture', 'guest-tools'}
 LINUX_GPU = {'linux-mesa', 'linux-hybris'}
 

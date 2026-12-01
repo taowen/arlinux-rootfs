@@ -5,7 +5,7 @@ import subprocess
 
 
 def source_inputs(repo, revision, stage, plan):
-    distribution = stage if stage in ('yibu', 'debian', 'arch', 'omarchy', 'plasma', 'lxqt') else 'yibu'
+    distribution = stage if stage in ('yibu', 'arch', 'omarchy', 'plasma', 'lxqt') else 'yibu'
     if stage == 'guest-tools':
         paths = ('build.sh', 'tools/build/github-component.py', 'tools/build/component_inputs.py',
                  'tools/build/guest-tools.py', 'tools/build/pipeline_cache.py', 'runtime/tools',
@@ -32,7 +32,7 @@ def source_inputs(repo, revision, stage, plan):
         if record:
             metadata, name = record.split(b'\t', 1)
             name = name.decode()
-            if stage in ('yibu', 'debian', 'arch', 'omarchy', 'plasma', 'lxqt'):
+            if stage in ('yibu', 'arch', 'omarchy', 'plasma', 'lxqt'):
                 if name.startswith('runtime/tools/') and name.rsplit('/', 1)[-1] not in (
                         'guest-sudo.c', 'bwrap-compat.c', 'bwrap-view.h', 'install-mesa-arch.sh'):
                     continue

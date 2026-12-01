@@ -4,7 +4,7 @@ This small Java project builds a standard signed Android APK with Geany and
 native ARM64 Debian tools. It does not require Android Studio, an emulator,
 ADB, root, or a desktop computer to build and run.
 
-In a Debian or Yibu instance, copy this directory into your home directory:
+In a Yibu instance, copy this directory into your home directory:
 
 ```sh
 bash setup.sh

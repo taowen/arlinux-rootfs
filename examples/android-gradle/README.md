@@ -7,7 +7,7 @@ note, a Material 3 Compose editor and dialog, and Kotlin calling a C++ JNI
 library. Both UI toolkits use the
 same hosted Android runtime and accessibility/input path.
 
-Copy this directory to `~/Projects/android-gradle` in Debian or Yibu, then:
+Copy this directory to `~/Projects/android-gradle` in Yibu, then:
 
 ```sh
 bash setup.sh

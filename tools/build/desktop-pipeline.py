@@ -36,7 +36,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--distribution', default='yibu', choices=('yibu', 'debian', 'arch', 'omarchy', 'plasma', 'lxqt'))
+    parser.add_argument('--distribution', default='yibu', choices=('yibu', 'arch', 'omarchy', 'plasma', 'lxqt'))
     parser.add_argument('--target', choices=('linux-assets', 'rootfs-packages', 'desktop'), default='desktop')
     parser.add_argument('--rebuild', action='store_true')
     args = parser.parse_args()
